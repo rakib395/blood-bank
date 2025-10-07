@@ -1,0 +1,474 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
+package javaapplication1;
+
+import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
+import javax.swing.table.DefaultTableModel;
+import java.awt.event.*;
+import java.sql.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.print.Doc;
+
+/**
+ *
+ * @author Administrator
+ */
+public class BloodCollections extends javax.swing.JPanel {
+
+    /**
+     * Creates new form BloodCollections
+     */
+    
+    DBConnection dbCon = new DBConnection();
+    public BloodCollections() {
+        initComponents();
+        
+        loadTableData(null, null);
+    }
+
+
+
+    private void loadTableData(String idOrUsername, String bloodGroup) {
+        DefaultTableModel model = (DefaultTableModel) showTable.getModel();
+        model.setRowCount(0);  // Clear existing rows
+
+        String sql = "SELECT id,username, first_name, last_name, age, blood_group, phone FROM users WHERE 1=1 ";
+        if (idOrUsername != null && !idOrUsername.isEmpty()) {
+            sql += "AND (id = ? OR username LIKE ?) ";
+        }
+        if (bloodGroup != null && !bloodGroup.isEmpty()) {
+            sql += "AND blood_group = ? ";
+        }
+        sql += "ORDER BY id";
+        try (Connection conn = dbCon.getDB();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+
+            int paramIndex = 1;
+            if (idOrUsername != null && !idOrUsername.isEmpty()) {
+                try {
+                    // Try integer ID
+                    pst.setInt(paramIndex++, Integer.parseInt(idOrUsername));
+                } catch (NumberFormatException ex) {
+                    pst.setNull(paramIndex++, Types.INTEGER);
+                }
+                pst.setString(paramIndex++, "%" + idOrUsername + "%");
+            }
+            if (bloodGroup != null && !bloodGroup.isEmpty()) {
+                pst.setString(paramIndex++, bloodGroup);
+            }
+
+            ResultSet rs = pst.executeQuery();
+
+            while (rs.next()) {
+                Object[] row = {
+                    rs.getInt("id"),
+                    rs.getString("username"),
+                    rs.getString("first_name"),
+                    rs.getString("last_name"),
+                    rs.getInt("age"),
+                    rs.getString("blood_group"),
+                    rs.getString("phone")
+                };
+                model.addRow(row);
+            }
+            
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error loading donors: " + ex.getMessage());
+        }
+    }
+
+    private void populateFieldsFromTable() {
+        int selectedRow = showTable.getSelectedRow();
+        if (selectedRow >= 0) {
+            DefaultTableModel model = (DefaultTableModel) showTable.getModel();
+
+            int id = (int) model.getValueAt(selectedRow, 0); // ID
+            String username = model.getValueAt(selectedRow, 1).toString(); // Username
+            String firstName = model.getValueAt(selectedRow, 2).toString(); // First Name
+            String lastName = model.getValueAt(selectedRow, 3).toString(); // Last Name
+            String age = model.getValueAt(selectedRow, 4).toString(); // Age
+            String bloodGroup = model.getValueAt(selectedRow, 5).toString(); // Blood Group
+            String phone = model.getValueAt(selectedRow, 6).toString(); // Phone
+
+            // Populate fields
+            usernameIDfield.setText(String.valueOf(id));
+            firstNameField.setText(firstName);
+            lastNameField.setText(lastName);
+            bloodGroupField.setText(bloodGroup);
+            bloodGroupCombo.setSelectedItem(bloodGroup);
+            jTextField4.setText(phone);
+
+            // Load email and address from DB (not in table) using ID
+            loadEmailAndAddress(id);
+        }
+    }
+
+
+    private void loadEmailAndAddress(int userId) {
+        try (Connection conn = dbCon.getDB();
+             PreparedStatement pst = conn.prepareStatement("SELECT email, address FROM users WHERE id = ?")) {
+            pst.setInt(1, userId);
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                emailField.setText(rs.getString("email"));
+                addressField.setText(rs.getString("address"));
+            } else {
+                emailField.setText("");
+                addressField.setText("");
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error loading email/address: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        usernameIDfield = new javax.swing.JTextField();
+        jSeparator1 = new javax.swing.JSeparator();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        firstNameField = new javax.swing.JTextField();
+        lastNameField = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        jTextField4 = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
+        emailField = new javax.swing.JTextField();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        addressField = new javax.swing.JTextField();
+        jLabel9 = new javax.swing.JLabel();
+        bloodGroupField = new javax.swing.JTextField();
+        jLabel10 = new javax.swing.JLabel();
+        bloodGroupCombo = new javax.swing.JComboBox<>();
+        jLabel11 = new javax.swing.JLabel();
+        quantityField = new javax.swing.JTextField();
+        takeBloodBtn = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        showTable = new javax.swing.JTable();
+
+        setBorder(javax.swing.BorderFactory.createEtchedBorder());
+
+        jLabel1.setText("Blood Collections");
+
+        jLabel2.setText("Input id or username");
+
+        jSeparator1.setMinimumSize(new java.awt.Dimension(10, 10));
+        jSeparator1.setPreferredSize(new java.awt.Dimension(10, 10));
+
+        jLabel3.setText("First Name");
+
+        jLabel4.setText("Donor Info");
+
+        jLabel5.setText("Last Name");
+
+        jLabel6.setText("Phone No");
+
+        jLabel7.setText("Email");
+
+        jLabel8.setText("Address");
+
+        jLabel9.setText("Blood Group");
+
+        jLabel10.setText("Blood Group");
+
+        bloodGroupCombo.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        bloodGroupCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" }));
+        bloodGroupCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bloodGroupComboActionPerformed(evt);
+            }
+        });
+
+        jLabel11.setText("Quantity (ml)");
+
+        takeBloodBtn.setText("Take Blood");
+        takeBloodBtn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                takeBloodBtnActionPerformed(evt);
+            }
+        });
+
+        showTable.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        showTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Id", "Username", "First Name", "Last Name", "Age", "Blood Group", "Phone"
+            }
+        ));
+        showTable.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                showTableMouseClicked(evt);
+            }
+        });
+        showTable.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                showTableKeyPressed(evt);
+            }
+        });
+        jScrollPane1.setViewportView(showTable);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(26, 26, 26)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(6, 6, 6)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(addressField))
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addGroup(layout.createSequentialGroup()
+                                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                            .addComponent(emailField, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(layout.createSequentialGroup()
+                                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(lastNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                            .addGroup(layout.createSequentialGroup()
+                                                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(firstNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                            .addGroup(layout.createSequentialGroup()
+                                                .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                        .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(bloodGroupField))
+                                    .addComponent(takeBloodBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(36, 36, 36)
+                                .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(quantityField, javax.swing.GroupLayout.PREFERRED_SIZE, 77, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jScrollPane1))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 1019, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(usernameIDfield, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(222, 222, 222)
+                                        .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(bloodGroupCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addGap(0, 22, Short.MAX_VALUE))))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(453, 453, 453)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(58, 58, 58))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(usernameIDfield, javax.swing.GroupLayout.DEFAULT_SIZE, 42, Short.MAX_VALUE)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(bloodGroupCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(firstNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(quantityField, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lastNameField, javax.swing.GroupLayout.DEFAULT_SIZE, 33, Short.MAX_VALUE))
+                        .addGap(15, 15, 15)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jTextField4, javax.swing.GroupLayout.DEFAULT_SIZE, 33, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(emailField, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(addressField, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(bloodGroupField, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addComponent(takeBloodBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 330, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(75, Short.MAX_VALUE))
+        );
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void takeBloodBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_takeBloodBtnActionPerformed
+      
+        String donorIdText = usernameIDfield.getText();
+        String bloodGroup = (String) bloodGroupCombo.getSelectedItem();
+        String quantityText = quantityField.getText();
+        
+    
+
+        int donorId;
+        int quantity;
+        try {
+            donorId = Integer.parseInt(donorIdText);
+            quantity = Integer.parseInt(quantityText);
+            if (quantity <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Invalid number format or quantity must be positive.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        String sql = "INSERT INTO blood_collection (donor_id, blood_group, quantity_ml, collection_date) VALUES (?, ?, ?, CURRENT_DATE())";
+
+        try (Connection con = dbCon.getDB(); PreparedStatement pst = con.prepareStatement(sql)) {
+            pst.setInt(1, donorId);
+            pst.setString(2, bloodGroup);
+            pst.setInt(3, quantity);
+
+            int rowsInserted = pst.executeUpdate();
+            if (rowsInserted > 0) {
+                JOptionPane.showMessageDialog(this, "Blood collected successfully.");
+                quantityField.setText(""); // clear input field
+                loadCollectionTable();     // refresh table if needed
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to collect blood.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+
+        } catch (SQLException ex) {
+            ex.printStackTrace(); // for debugging
+            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+
+
+        // TODO add your handling code here:
+    }//GEN-LAST:event_takeBloodBtnActionPerformed
+
+    private void bloodGroupComboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bloodGroupComboActionPerformed
+        String selectedBloodGroup = (String) bloodGroupCombo.getSelectedItem();
+
+           // If "All" is selected, treat as no blood group filter
+           if (selectedBloodGroup.equalsIgnoreCase("All")) {
+               selectedBloodGroup = "";  // Pass empty string to ignore filter
+           }
+
+           loadTableData("", selectedBloodGroup); // Only filter by blood group
+
+
+        // TODO add your handling code here:
+    }//GEN-LAST:event_bloodGroupComboActionPerformed
+
+    private void showTableKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_showTableKeyPressed
+
+        populateFieldsFromTable();
+        // TODO add your handling code here:
+    }//GEN-LAST:event_showTableKeyPressed
+
+    private void showTableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_showTableMouseClicked
+        populateFieldsFromTable();
+        // TODO add your handling code here:
+    }//GEN-LAST:event_showTableMouseClicked
+
+    
+    private void loadCollectionTable() {
+    DefaultTableModel model = (DefaultTableModel) showTable.getModel();
+    model.setRowCount(0); // Clear existing rows
+
+    String sql = "SELECT bc.id, u.first_name, u.last_name, u.age, bc.blood_group, u.phone " +
+             "FROM blood_collection bc " +
+             "JOIN users u ON bc.donor_id = u.id " +
+             "WHERE u.role = 'Donor'";
+
+
+    try (Connection con = dbCon.getDB();
+         PreparedStatement pst = con.prepareStatement(sql);
+         ResultSet rs = pst.executeQuery()) {
+
+        while (rs.next()) {
+            Object[] row = new Object[] {
+                rs.getInt("id"),
+                rs.getString("first_name"),
+                rs.getString("last_name"),
+                rs.getInt("age"),
+                rs.getString("blood_group"),
+                rs.getString("phone")
+            };
+            model.addRow(row);
+        }
+
+    } catch (SQLException ex) {
+        ex.printStackTrace();
+        JOptionPane.showMessageDialog(this, "Error loading table data: " + ex.getMessage());
+        Logger.getLogger(BloodCollections.class.getName()).log(Level.SEVERE, null, ex);
+    }
+}
+
+    
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextField addressField;
+    private javax.swing.JComboBox<String> bloodGroupCombo;
+    private javax.swing.JTextField bloodGroupField;
+    private javax.swing.JTextField emailField;
+    private javax.swing.JTextField firstNameField;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JTextField jTextField4;
+    private javax.swing.JTextField lastNameField;
+    private javax.swing.JTextField quantityField;
+    private javax.swing.JTable showTable;
+    private javax.swing.JButton takeBloodBtn;
+    private javax.swing.JTextField usernameIDfield;
+    // End of variables declaration//GEN-END:variables
+}
